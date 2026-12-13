@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biomasa: del desecho a la energía</title>
+  <meta name="description" content="Simulador interactivo del proceso de biomasa: agrega desechos, jala la palanca y observa cómo un biodigestor produce biogás y abono." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="encabezado">
+    <h1>De los desechos a la energía</h1>
+    <p>
+      Un <strong>biodigestor</strong> convierte residuos orgánicos en <strong>biogás</strong>
+      (para cocinar o generar calor) y en <strong>biol</strong> (un abono líquido).
+      Pruébalo tú mismo.
+    </p>
+  </header>
+
+  <ol class="pasos">
+    <li><b>1.</b> Elige desechos y agrégalos a la tolva</li>
+    <li><b>2.</b> Jala la palanca para cargar el reactor</li>
+    <li><b>3.</b> Espera: las bacterias trabajan por etapas</li>
+    <li><b>4.</b> Abre la válvula y usa el biogás</li>
+  </ol>
+
+  <main class="escenario">
+    <!-- Botones de desechos (se generan desde js/app.js) -->
+    <div class="desechos" id="desechos" aria-label="Desechos disponibles"></div>
+
+    <svg id="escena" viewBox="0 0 960 480" role="img"
+         aria-label="Esquema de un biodigestor: tolva, palanca, reactor, gasómetro, estufa y tanque de biol">
+      <defs>
+        <clipPath id="clip-tolva"><polygon points="70,60 210,60 175,150 105,150" /></clipPath>
+        <clipPath id="clip-reactor"><rect x="300" y="170" width="260" height="260" rx="22" /></clipPath>
+        <clipPath id="clip-gas"><rect x="620" y="70" width="120" height="160" rx="10" /></clipPath>
+        <clipPath id="clip-biol"><rect x="620" y="350" width="120" height="80" rx="8" /></clipPath>
+      </defs>
+
+      <rect class="suelo" x="0" y="430" width="960" height="50" />
+
+      <!-- Tuberías -->
+      <rect class="tuberia" x="130" y="150" width="20" height="120" />
+      <rect class="tuberia" x="130" y="250" width="180" height="20" />
+      <path class="tuberia-gas" d="M430 170 V110 H620" />
+      <path class="tuberia-gas" d="M740 150 H900 V412 H880" />
+      <path id="flujo-gas" class="flujo" d="M430 170 V110 H620" />
+      <rect class="tuberia" x="560" y="402" width="60" height="16" />
+
+      <!-- Tolva -->
+      <g>
+        <g clip-path="url(#clip-tolva)"><g id="capas-tolva"></g></g>
+        <polygon class="contorno" points="70,60 210,60 175,150 105,150" fill="none" />
+        <text class="etiqueta" x="140" y="48">Tolva</text>
+      </g>
+
+      <!-- Compuerta (se abre al jalar la palanca) -->
+      <rect id="compuerta" x="200" y="244" width="8" height="32" rx="2" />
+
+      <!-- Palanca -->
+      <g id="palanca" role="button" tabindex="0" aria-label="Palanca: jalar para cargar el reactor">
+        <rect class="base-palanca" x="52" y="385" width="56" height="45" rx="6" />
+        <g id="brazo">
+          <line class="brazo-zona" x1="80" y1="385" x2="80" y2="312" />
+          <line class="brazo" x1="80" y1="385" x2="80" y2="318" />
+          <circle class="perilla" cx="80" cy="312" r="13" />
+        </g>
+      </g>
+      <text class="etiqueta pequena" x="80" y="452">Palanca</text>
+
+      <!-- Reactor -->
+      <g>
+        <rect class="tanque" x="300" y="170" width="260" height="260" rx="22" />
+        <g clip-path="url(#clip-reactor)">
+          <rect id="liquido" x="300" y="430" width="260" height="0" />
+          <g id="burbujas"></g>
+        </g>
+        <rect class="contorno" x="300" y="170" width="260" height="260" rx="22" fill="none" />
+        <text class="etiqueta" x="430" y="452">Reactor (biodigestor)</text>
+        <text class="temp" x="320" y="198">35 °C · sin oxígeno</text>
+      </g>
+
+      <!-- Gasómetro -->
+      <g>
+        <rect class="tanque" x="620" y="70" width="120" height="160" rx="10" />
+        <g clip-path="url(#clip-gas)"><rect id="gas" x="620" y="230" width="120" height="0" /></g>
+        <rect class="contorno" x="620" y="70" width="120" height="160" rx="10" fill="none" />
+        <text class="etiqueta" x="680" y="252">Gasómetro</text>
+        <text class="etiqueta pequena" x="680" y="52">Biogás</text>
+      </g>
+
+      <!-- Tanque de biol -->
+      <g>
+        <rect class="tanque" x="620" y="350" width="120" height="80" rx="8" />
+        <g clip-path="url(#clip-biol)"><rect id="biol" x="620" y="430" width="120" height="0" /></g>
+        <rect class="contorno" x="620" y="350" width="120" height="80" rx="8" fill="none" />
+        <text class="etiqueta" x="680" y="452">Biol (abono)</text>
+      </g>
+
+      <!-- Válvula y estufa -->
+      <g id="valvula" role="button" tabindex="0" aria-label="Válvula de gas: abrir o cerrar">
+        <circle class="valvula-aro" cx="900" cy="300" r="22" />
+        <circle id="valvula-centro" cx="900" cy="300" r="12" />
+      </g>
+      <text class="etiqueta pequena" x="900" y="268">Válvula</text>
+
+      <rect class="estufa" x="830" y="400" width="60" height="30" rx="4" />
+      <rect class="quemador" x="840" y="392" width="40" height="8" rx="2" />
+      <g id="llama" style="display:none">
+        <path class="llama-ext" d="M860 392 C846 384,848 374,860 366 C872 374,874 384,860 392Z" />
+        <path class="llama-int" d="M860 392 C853 387,854 381,860 377 C866 381,867 387,860 392Z" />
+      </g>
+      <rect class="olla" x="832" y="342" width="56" height="26" rx="4" />
+      <text class="etiqueta pequena" x="860" y="452">Estufa</text>
+    </svg>
+
+    <p id="mensaje" class="mensaje" role="status" aria-live="polite">
+      Empieza eligiendo un desecho para llenar la tolva.
+    </p>
+  </main>
+
+  <section class="controles">
+    <label class="velocidad">
+      Velocidad del tiempo: <b id="velocidad-valor">1×</b>
+      <input type="range" id="velocidad" min="1" max="6" value="1" step="1" />
+    </label>
+    <button type="button" id="reiniciar" class="secundario">Reiniciar</button>
+  </section>
+
+  <section class="datos" aria-label="Datos de la simulación">
+    <div class="dato"><span>Carga del reactor</span><b id="d-carga">0 %</b></div>
+    <div class="dato"><span>Avance del ciclo</span><b id="d-progreso">0 %</b></div>
+    <div class="dato"><span>Biogás almacenado</span><b id="d-gas">0 %</b></div>
+    <div class="dato"><span>Biol producido</span><b id="d-biol">0</b></div>
+    <div class="dato"><span>Tiempo cocinando</span><b id="d-cocina">0 s</b></div>
+  </section>
+
+  <section class="etapas" aria-label="Etapas de la digestión anaerobia">
+    <h2>Lo que pasa dentro del reactor</h2>
+    <p class="intro-etapas">
+      Sin oxígeno, distintos grupos de microorganismos trabajan en cadena.
+      La etapa activa se ilumina mientras corre la simulación.
+    </p>
+    <div class="tarjetas" id="tarjetas"></div>
+  </section>
+
+  <section class="notas">
+    <h2>¿Por qué importa?</h2>
+    <ul>
+      <li>Aprovecha residuos que de otra forma se pudrirían al aire libre, liberando metano sin control.</li>
+      <li>El biogás es una mezcla de metano (alrededor de 50–70 %) y dióxido de carbono, entre otros gases.</li>
+      <li>El biol que sale del reactor conserva nutrientes y se puede usar como abono.</li>
+      <li>Es una simulación simplificada: los tiempos reales dependen del residuo, la temperatura y el diseño del biodigestor (suelen ser de semanas).</li>
+    </ul>
+  </section>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

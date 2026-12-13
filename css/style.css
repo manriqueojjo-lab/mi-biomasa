@@ -1,0 +1,224 @@
+:root {
+  --verde: #2f7d4f;
+  --verde-oscuro: #1f5a37;
+  --fondo: #f1f5ee;
+  --tarjeta: #ffffff;
+  --texto: #1f2a24;
+  --suave: #5d6b62;
+  --linea: #cfd9cf;
+  --acento: #e8a33d;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  line-height: 1.5;
+}
+
+.encabezado, .pasos, .escenario, .controles, .datos, .etapas, .notas {
+  max-width: 1000px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.encabezado { padding-top: 28px; text-align: center; }
+.encabezado h1 { margin: 0 0 8px; color: var(--verde-oscuro); font-size: clamp(1.6rem, 4vw, 2.3rem); }
+.encabezado p { margin: 0 auto; max-width: 680px; color: var(--suave); }
+
+.pasos {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+  margin-top: 18px;
+  margin-bottom: 14px;
+}
+.pasos li {
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+.pasos b { color: var(--verde); }
+
+.escenario {
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  padding: 14px;
+  max-width: 968px;
+}
+
+.desechos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.desechos button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  background: #eef4ea;
+  color: var(--texto);
+  border: 2px solid var(--linea);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.desechos button:hover { border-color: var(--verde); background: #e3efdc; }
+.desechos .punto { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+button:focus-visible, [role="button"]:focus-visible, input:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+
+svg { width: 100%; height: auto; display: block; background: linear-gradient(#dff0fb, #f4fbff 70%); border-radius: 10px; }
+
+.suelo { fill: #8a6a45; }
+.tuberia { fill: #9aa5a0; stroke: #6f7a75; stroke-width: 2; }
+.tuberia-gas { fill: none; stroke: #b9c4bf; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+.flujo {
+  fill: none; stroke: #f3d36b; stroke-width: 4; stroke-linecap: round;
+  stroke-dasharray: 2 14; opacity: 0;
+}
+.flujo.activo { opacity: 1; animation: fluir 0.8s linear infinite; }
+@keyframes fluir { to { stroke-dashoffset: -16; } }
+
+.contorno { stroke: #44514a; stroke-width: 3; }
+.tanque { fill: #f5f7f6; }
+#liquido { fill: #8b6a43; transition: fill 0.6s; }
+#gas { fill: #f7e08a; opacity: 0.9; }
+#biol { fill: #5a8f3a; }
+
+.etiqueta { text-anchor: middle; font-size: 15px; font-weight: 600; fill: #33413a; }
+.etiqueta.pequena { font-size: 13px; font-weight: 500; }
+.temp { font-size: 13px; fill: #33413a; font-weight: 600; }
+
+#compuerta { fill: #c0392b; transition: transform 0.4s; }
+#compuerta.abierta { transform: translateY(-36px); }
+
+.base-palanca { fill: #55606a; }
+.brazo { stroke: #c0392b; stroke-width: 8; stroke-linecap: round; }
+.brazo-zona { stroke: transparent; stroke-width: 34; stroke-linecap: round; }
+.perilla { fill: #e74c3c; stroke: #922b21; stroke-width: 2; }
+#palanca { cursor: pointer; }
+#brazo {
+  transform: rotate(-40deg);
+  transform-origin: 80px 385px;
+  transition: transform 0.45s cubic-bezier(.3, 1.4, .5, 1);
+}
+#brazo.jalada { transform: rotate(40deg); }
+
+#valvula { cursor: pointer; }
+.valvula-aro { fill: #dfe5e2; stroke: #55606a; stroke-width: 3; }
+#valvula-centro { fill: #c0392b; transition: fill 0.3s; }
+#valvula-centro.abierta { fill: #2f7d4f; }
+
+.estufa { fill: #55606a; }
+.quemador { fill: #2f3a41; }
+.olla { fill: #b8c2c8; stroke: #6f7a75; stroke-width: 2; }
+.llama-ext { fill: #f39c12; transform-origin: 860px 392px; animation: llama 0.35s ease-in-out infinite alternate; }
+.llama-int { fill: #5dade2; transform-origin: 860px 392px; animation: llama 0.28s ease-in-out infinite alternate; }
+@keyframes llama { from { transform: scaleY(0.85) scaleX(1.05); } to { transform: scaleY(1.12) scaleX(0.92); } }
+
+.mensaje {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  background: #fff7e0;
+  border: 1px solid #f0d995;
+  border-radius: 10px;
+  min-height: 2.6em;
+  font-size: 0.95rem;
+}
+
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+.velocidad { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; }
+.velocidad input { width: 160px; accent-color: var(--verde); }
+.secundario {
+  background: transparent;
+  color: var(--verde-oscuro);
+  border: 2px solid var(--verde);
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.secundario:hover { background: #e3efdc; }
+
+.datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.dato {
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.dato span { display: block; font-size: 0.8rem; color: var(--suave); }
+.dato b { font-size: 1.3rem; color: var(--verde-oscuro); }
+
+.etapas h2, .notas h2 { color: var(--verde-oscuro); margin: 28px 0 6px; }
+.intro-etapas { margin: 0 0 12px; color: var(--suave); }
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+.tarjeta {
+  background: var(--tarjeta);
+  border: 2px solid var(--linea);
+  border-radius: 12px;
+  padding: 12px 14px;
+  opacity: 0.75;
+  transition: all 0.3s;
+}
+.tarjeta h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.tarjeta .num {
+  display: inline-block;
+  width: 26px; height: 26px; line-height: 26px;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--linea);
+  font-weight: 700;
+  margin-right: 6px;
+}
+.tarjeta p { margin: 0; font-size: 0.9rem; color: var(--suave); }
+.tarjeta.activa {
+  opacity: 1;
+  border-color: var(--verde);
+  background: #f0f9ee;
+  box-shadow: 0 4px 14px rgba(47, 125, 79, 0.2);
+  transform: translateY(-3px);
+}
+.tarjeta.activa .num { background: var(--verde); color: #fff; }
+.tarjeta.hecha .num { background: var(--acento); color: #fff; }
+
+.notas { padding-bottom: 40px; }
+.notas ul { padding-left: 20px; color: var(--suave); }
+.notas li { margin-bottom: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
